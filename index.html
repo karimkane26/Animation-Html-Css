@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CSS Animations — MR Kane</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0F0F14; --surface: #17171F; --card: #1E1E2A; --border: #2A2A3A;
+      --purple: #7C6EE8; --purple-light: #A89DF5; --green: #4ECDA4;
+      --amber: #F5A623; --coral: #FF6B6B; --text: #E2E2F0;
+      --muted: #787890; --code-bg: #12121A;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'Lora', Georgia, serif; line-height: 1.75; min-height: 100vh; }
+
+    /* HEADER */
+    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 36px 60px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+    .header-left h1 { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; color: var(--purple-light); letter-spacing: -1px; }
+    .header-left p { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); margin-top: 4px; letter-spacing: 2px; text-transform: uppercase; }
+    .badge-prof { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--border); padding: 10px 20px; border-radius: 50px; }
+    .avatar { width: 42px; height: 42px; background: linear-gradient(135deg, var(--purple), var(--purple-light)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; color: white; }
+    .prof-info strong { display: block; font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--text); }
+    .prof-info span { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--purple); letter-spacing: 1px; }
+
+    /* PROGRESSION BANNER */
+    .progression-banner { background: var(--surface); border-bottom: 1px solid var(--border); padding: 20px 60px; display: flex; align-items: center; gap: 0; overflow-x: auto; }
+    .prog-step { display: flex; align-items: center; gap: 0; flex-shrink: 0; }
+    .prog-dot { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--border); background: var(--bg); display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); font-weight: 500; cursor: pointer; transition: all 0.2s; text-decoration: none; }
+    .prog-dot:hover { border-color: var(--purple); color: var(--purple-light); }
+    .prog-dot.niveau-1 { border-color: var(--green); color: var(--green); }
+    .prog-dot.niveau-2 { border-color: var(--amber); color: var(--amber); }
+    .prog-dot.niveau-3 { border-color: var(--coral); color: var(--coral); }
+    .prog-line { width: 24px; height: 2px; background: var(--border); }
+    .prog-line.green { background: linear-gradient(90deg, var(--green), var(--amber)); }
+    .prog-line.amber { background: linear-gradient(90deg, var(--amber), var(--coral)); }
+
+    /* NAV */
+    nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 60px; display: flex; gap: 0; overflow-x: auto; }
+    nav a { display: flex; align-items: center; gap: 8px; padding: 14px 16px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; transition: color 0.2s, border-color 0.2s; }
+    nav a:hover { color: var(--purple-light); border-bottom-color: var(--purple); }
+    nav a.active { color: var(--purple-light); border-bottom-color: var(--purple); }
+    .step-num { width: 18px; height: 18px; background: var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; }
+    nav a.active .step-num { background: var(--purple); color: white; }
+    .tag-n { font-size: 9px; padding: 2px 6px; border-radius: 4px; font-weight: 600; letter-spacing: 1px; }
+    .tag-debutant { background: rgba(78,205,164,0.15); color: var(--green); }
+    .tag-inter { background: rgba(245,166,35,0.15); color: var(--amber); }
+    .tag-avance { background: rgba(255,107,107,0.15); color: var(--coral); }
+
+    /* MAIN */
+    main { max-width: 1060px; margin: 0 auto; padding: 60px 40px 100px; }
+
+    /* LEVEL DIVIDER */
+    .level-divider { display: flex; align-items: center; gap: 20px; margin: 60px 0 40px; }
+    .level-divider::before, .level-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .level-pill { display: flex; align-items: center; gap: 10px; padding: 8px 20px; border-radius: 50px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; white-space: nowrap; }
+    .level-pill.debutant { background: rgba(78,205,164,0.1); border: 1px solid rgba(78,205,164,0.3); color: var(--green); }
+    .level-pill.intermediaire { background: rgba(245,166,35,0.1); border: 1px solid rgba(245,166,35,0.3); color: var(--amber); }
+    .level-pill.avance { background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.3); color: var(--coral); }
+
+    /* SECTION */
+    section { margin-bottom: 72px; }
+    .section-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--purple); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 8px; }
+    h2 { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 700; color: white; letter-spacing: -0.5px; margin-bottom: 16px; }
+    h3 { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 600; color: var(--purple-light); margin: 28px 0 10px; }
+    p { font-size: 15px; color: #B0B0C8; margin-bottom: 14px; }
+    p:last-child { margin-bottom: 0; }
+    code { font-family: 'JetBrains Mono', monospace; font-size: 13px; background: rgba(124,110,232,0.12); color: var(--purple-light); padding: 2px 6px; border-radius: 4px; }
+
+    /* THEORY CARD */
+    .theory-card { background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--purple); border-radius: 0 12px 12px 0; padding: 24px 28px; margin-bottom: 24px; }
+    .theory-card.green { border-left-color: var(--green); }
+    .theory-card.amber { border-left-color: var(--amber); }
+
+    /* ANALOGIE */
+    .analogy-box { background: rgba(78,205,164,0.06); border: 1px solid rgba(78,205,164,0.2); border-radius: 12px; padding: 20px 24px; margin: 20px 0; display: flex; gap: 16px; }
+    .analogy-icon { font-size: 28px; flex-shrink: 0; }
+    .analogy-box p { font-size: 14px; color: #8FB8A8; margin: 0; }
+    .analogy-box strong { color: var(--green); }
+
+    /* COMPARISON TABLE */
+    .compare-table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+    .compare-table th { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); color: var(--muted); text-align: left; }
+    .compare-table td { padding: 12px 16px; border: 1px solid var(--border); color: #A0A0C0; vertical-align: top; line-height: 1.6; }
+    .compare-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+    .ok { color: var(--green); font-weight: 600; }
+    .ko { color: var(--coral); font-weight: 600; }
+
+    /* CODE BLOCK */
+    .code-block { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: 16px 0; }
+    .code-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--border); background: #0D0D14; }
+    .code-header span { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+    .dots { display: flex; gap: 6px; }
+    .dot-r { width: 10px; height: 10px; background: #FF5F57; border-radius: 50%; }
+    .dot-y { width: 10px; height: 10px; background: #FFBD2E; border-radius: 50%; }
+    .dot-g { width: 10px; height: 10px; background: #28CA41; border-radius: 50%; }
+    pre { padding: 20px 24px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.8; overflow-x: auto; color: #C8C8E8; }
+    .kw { color: #A89DF5; font-weight: 500; }
+    .prop { color: #4ECDA4; }
+    .val { color: #F5A623; }
+    .comment { color: #4A4A6A; font-style: italic; }
+    .str { color: #FF8FAB; }
+    .sel { color: #7EC8E3; }
+
+    /* DEMO GRID */
+    .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 24px 0; }
+    .demo-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; text-align: center; }
+    .demo-card h4 { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; }
+    .demo-stage { height: 90px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+
+    /* ANIMATIONS */
+    @keyframes slide-lr { 0%{transform:translateX(-40px);opacity:0} 50%{transform:translateX(40px);opacity:1} 100%{transform:translateX(-40px);opacity:0} }
+    @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    @keyframes pulse-scale { 0%,100%{transform:scale(1)} 50%{transform:scale(1.4)} }
+    @keyframes fade-in-out { 0%,100%{opacity:0} 50%{opacity:1} }
+    @keyframes color-shift { 0%{background:var(--purple)} 33%{background:var(--green)} 66%{background:var(--amber)} 100%{background:var(--purple)} }
+    @keyframes combo { 0%{transform:translateX(-30px) rotate(0deg) scale(0.8);opacity:0.3} 50%{transform:translateX(30px) rotate(180deg) scale(1.2);opacity:1} 100%{transform:translateX(-30px) rotate(360deg) scale(0.8);opacity:0.3} }
+    .box-base { width: 50px; height: 50px; background: var(--purple); border-radius: 8px; }
+    .anim-translate { animation: slide-lr 2s ease-in-out infinite; }
+    .anim-rotate    { animation: spin 1.5s linear infinite; background: var(--green); }
+    .anim-scale     { animation: pulse-scale 1.2s ease-in-out infinite; background: var(--amber); border-radius: 50%; }
+    .anim-fade      { animation: fade-in-out 2s ease-in-out infinite; background: var(--coral); }
+    .anim-color     { animation: color-shift 3s ease-in-out infinite; }
+    .anim-combo     { animation: combo 2.5s ease-in-out infinite; background: linear-gradient(135deg, var(--purple), var(--coral)); }
+
+    /* TIMING DEMO */
+    .timing-row { display: flex; align-items: center; gap: 16px; margin: 10px 0; }
+    .timing-label { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--purple-light); width: 160px; flex-shrink: 0; }
+    .timing-bar { height: 36px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; flex: 1; overflow: hidden; position: relative; }
+    .timing-dot { width: 14px; height: 14px; background: var(--purple); border-radius: 50%; position: absolute; top: 50%; transform: translateY(-50%); }
+    @keyframes ease-in-a    { 0%{left:4px} 100%{left:calc(100% - 18px)} }
+    @keyframes ease-out-a   { 0%{left:4px} 100%{left:calc(100% - 18px)} }
+    @keyframes ease-inout-a { 0%{left:4px} 100%{left:calc(100% - 18px)} }
+    @keyframes linear-a     { 0%{left:4px} 100%{left:calc(100% - 18px)} }
+    .dot-linear     { animation: linear-a 2s linear infinite alternate; background: var(--green); }
+    .dot-ease-in    { animation: ease-in-a 2s ease-in infinite alternate; }
+    .dot-ease-out   { animation: ease-out-a 2s ease-out infinite alternate; }
+    .dot-ease-inout { animation: ease-inout-a 2s ease-in-out infinite alternate; }
+
+    /* TRANSITION DEMO */
+    .transition-demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 20px 0; }
+    .t-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; text-align: center; cursor: pointer; }
+    .t-box h4 { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px; }
+    .t-square { width: 46px; height: 46px; margin: 0 auto; border-radius: 8px; background: var(--purple); }
+    .t-sq-color  { transition: background 0.4s ease; }
+    .t-sq-scale  { transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+    .t-sq-radius { transition: border-radius 0.4s ease-in-out; }
+    .t-sq-shadow { transition: box-shadow 0.4s ease; }
+    .t-box:hover .t-sq-color  { background: var(--green); }
+    .t-box:hover .t-sq-scale  { transform: scale(1.4); }
+    .t-box:hover .t-sq-radius { border-radius: 50%; }
+    .t-box:hover .t-sq-shadow { box-shadow: 0 0 28px rgba(124,110,232,0.65); }
+
+    /* FILL MODE */
+    .fill-row { display: flex; align-items: center; gap: 14px; margin: 10px 0; }
+    .fill-label { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--purple-light); width: 120px; flex-shrink: 0; }
+    .fill-track { flex: 1; height: 40px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; position: relative; overflow: hidden; }
+    .fill-ball { width: 32px; height: 32px; border-radius: 50%; background: var(--purple); position: absolute; top: 4px; left: 4px; }
+    @keyframes fill-move { from{left:4px} to{left:calc(100% - 36px)} }
+    .ball-none      { animation: fill-move 1.5s ease 1.5s 1 normal none; }
+    .ball-forwards  { animation: fill-move 1.5s ease 1.5s 1 normal forwards; background: var(--green); }
+    .ball-backwards { animation: fill-move 1.5s ease 1.5s 1 normal backwards; background: var(--amber); }
+    .ball-both      { animation: fill-move 1.5s ease 1.5s 1 normal both; background: var(--coral); }
+
+    /* MULTI ANIM */
+    @keyframes m-move   { 0%,100%{transform:translateX(-28px)} 50%{transform:translateX(28px)} }
+    @keyframes m-rotate { from{rotate:0deg} to{rotate:360deg} }
+    @keyframes m-color  { 0%{background:var(--purple)} 50%{background:var(--coral)} 100%{background:var(--purple)} }
+    .multi-box { width: 48px; height: 48px; border-radius: 10px; background: var(--purple); margin: 0 auto; animation: m-move 2s ease-in-out infinite, m-rotate 3s linear infinite, m-color 4s ease infinite; }
+
+    /* PERF GRID */
+    .perf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 20px 0; }
+    .perf-col { border-radius: 12px; padding: 18px 20px; }
+    .perf-col.good { background: rgba(78,205,164,0.07); border: 1px solid rgba(78,205,164,0.22); }
+    .perf-col.bad  { background: rgba(255,107,107,0.07); border: 1px solid rgba(255,107,107,0.22); }
+    .perf-col h4 { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+    .perf-col.good h4 { color: var(--green); }
+    .perf-col.bad  h4 { color: var(--coral); }
+    .perf-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #A0A0C0; margin: 7px 0; font-family: 'JetBrains Mono', monospace; }
+
+    /* A11Y */
+    .a11y-card { background: rgba(245,166,35,0.07); border: 1px solid rgba(245,166,35,0.28); border-radius: 12px; padding: 22px 26px; margin: 18px 0; }
+    .a11y-card h4 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600; color: var(--amber); margin-bottom: 8px; }
+    .a11y-card p { color: #B0A080; margin-bottom: 0; font-size: 14px; }
+
+    /* EXERCICE GUIDÉ */
+    .exo-steps { display: flex; flex-direction: column; gap: 0; }
+    .exo-step { display: flex; gap: 18px; padding-bottom: 28px; position: relative; }
+    .exo-step::before { content: ''; position: absolute; left: 17px; top: 38px; bottom: 0; width: 1px; background: var(--border); }
+    .exo-step:last-child::before { display: none; }
+    .exo-num { width: 36px; height: 36px; background: var(--purple); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; color: white; flex-shrink: 0; }
+    .exo-content h4 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600; color: white; margin-bottom: 6px; padding-top: 6px; }
+    .exo-content p { font-size: 14px; color: #9090B0; margin-bottom: 10px; }
+
+    /* PROJET */
+    .projet-wrapper { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .projet-header { background: linear-gradient(135deg, #1A1A2E, #16213E); padding: 26px 32px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px; }
+    .projet-header h3 { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; color: white; margin: 0 0 4px; }
+    .projet-header p { font-size: 13px; color: #7070A0; margin: 0; }
+    .niveau-badge { background: rgba(124,110,232,0.2); border: 1px solid var(--purple); color: var(--purple-light); padding: 5px 14px; border-radius: 20px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1px; white-space: nowrap; }
+    .projet-body { padding: 28px 32px; }
+    .checklist { list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 14px 0 20px; }
+    .checklist li { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: #A0A0C0; line-height: 1.5; }
+    .check-box { width: 20px; height: 20px; border: 1px solid var(--border); border-radius: 4px; flex-shrink: 0; margin-top: 2px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s, border-color 0.2s; font-size: 12px; }
+    .check-box.done { background: var(--purple); border-color: var(--purple); color: white; }
+    .constraints { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; }
+    .constraint-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .constraint-item .ci-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px; }
+    .constraint-item .ci-value { font-size: 14px; color: var(--text); font-weight: 600; }
+    .rendu-preview { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; text-align: center; margin-top: 20px; }
+    .rendu-preview p { font-size: 12px; color: var(--muted); margin-top: 14px; font-family: 'JetBrains Mono', monospace; }
+    @keyframes loader-spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    @keyframes loader-scale { 0%,100%{transform:scale(0.5);opacity:0.3} 50%{transform:scale(1);opacity:1} }
+    @keyframes loader-color2 { 0%{background:var(--purple)} 50%{background:var(--coral)} 100%{background:var(--purple)} }
+    @keyframes prog-bar { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+    .preview-loader { display: inline-flex; gap: 12px; align-items: center; justify-content: center; }
+    .pl-ring { width: 48px; height: 48px; border: 4px solid transparent; border-top-color: var(--purple); border-right-color: var(--purple-light); border-radius: 50%; animation: loader-spin 1.2s linear infinite; }
+    .pl-dots { display: flex; flex-direction: column; gap: 7px; }
+    .pl-dot { width: 11px; height: 11px; border-radius: 50%; animation: loader-scale 1s ease-in-out infinite, loader-color2 2s ease infinite; }
+    .pl-dot:nth-child(2) { animation-delay: 0.2s; }
+    .pl-dot:nth-child(3) { animation-delay: 0.4s; }
+    .pl-bar { width: 56px; height: 7px; background: var(--border); border-radius: 4px; overflow: hidden; }
+    .pl-bar::after { content: ''; display: block; height: 100%; background: linear-gradient(90deg, transparent, var(--green), transparent); animation: prog-bar 1.5s linear infinite; }
+
+    /* GLOSSAIRE */
+    .gloss-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 18px 0; }
+    .gloss-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .gloss-term { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--purple-light); font-weight: 500; margin-bottom: 5px; }
+    .gloss-def { font-size: 12px; color: #7878A0; line-height: 1.6; }
+
+    /* FOOTER */
+    footer { border-top: 1px solid var(--border); padding: 24px 60px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); }
+    footer strong { color: var(--purple-light); }
+
+    @media (max-width: 680px) {
+      header, nav, footer, .progression-banner { padding-left: 20px; padding-right: 20px; }
+      main { padding: 32px 20px 80px; }
+      h2 { font-size: 21px; }
+      .perf-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>CSS Animations</h1>
+    <p>Support de cours · HTML &amp; CSS · Du débutant à l'avancé</p>
+  </div>
+  <div class="badge-prof">
+    <div class="avatar">MK</div>
+    <div class="prof-info">
+      <strong>MR Kane</strong>
+      <span>Professeur · Web Design</span>
+    </div>
+  </div>
+</header>
+
+<!-- PROGRESSION VISUELLE -->
+<div class="progression-banner">
+  <div class="prog-step"><a class="prog-dot niveau-1" href="#concept" title="C'est quoi ?">1</a></div>
+  <div class="prog-line green"></div>
+  <div class="prog-step"><a class="prog-dot niveau-1" href="#transitions" title="Transitions">2</a></div>
+  <div class="prog-line green"></div>
+  <div class="prog-step"><a class="prog-dot niveau-1" href="#keyframes-base" title="@keyframes simple">3</a></div>
+  <div class="prog-line green"></div>
+  <div class="prog-step"><a class="prog-dot niveau-1" href="#proprietes" title="Propriétés">4</a></div>
+  <div class="prog-line green"></div>
+  <div class="prog-step"><a class="prog-dot niveau-1" href="#timing" title="Timing">5</a></div>
+  <div class="prog-line amber"></div>
+  <div class="prog-step"><a class="prog-dot niveau-2" href="#keyframes-avance" title="Keyframes avancés">6</a></div>
+  <div class="prog-line amber"></div>
+  <div class="prog-step"><a class="prog-dot niveau-2" href="#techniques" title="Techniques">7</a></div>
+  <div class="prog-line amber"></div>
+  <div class="prog-step"><a class="prog-dot niveau-2" href="#exemples" title="Exemples live">8</a></div>
+  <div class="prog-line amber"></div>
+  <div class="prog-step"><a class="prog-dot niveau-3" href="#performances" title="Performances">9</a></div>
+  <div class="prog-line amber"></div>
+  <div class="prog-step"><a class="prog-dot niveau-3" href="#accessibilite" title="Accessibilité">10</a></div>
+  <div class="prog-line amber"></div>
+  <div class="prog-step"><a class="prog-dot niveau-3" href="#exercice" title="Exercice guidé">11</a></div>
+  <div class="prog-line amber"></div>
+  <div class="prog-step"><a class="prog-dot niveau-3" href="#projet" title="Projet">12</a></div>
+  <div class="prog-line amber"></div>
+  <div class="prog-step"><a class="prog-dot" href="#glossaire" title="Glossaire">★</a></div>
+</div>
+
+<nav>
+  <a href="#concept"         class="active"><span class="step-num">1</span> Concept <span class="tag-n tag-debutant">débutant</span></a>
+  <a href="#transitions"><span class="step-num">2</span> Transitions</a>
+  <a href="#keyframes-base"><span class="step-num">3</span> @keyframes</a>
+  <a href="#proprietes"><span class="step-num">4</span> Propriétés</a>
+  <a href="#timing"><span class="step-num">5</span> Timing</a>
+  <a href="#keyframes-avance"><span class="step-num">6</span> Keyframes+ <span class="tag-n tag-inter">inter.</span></a>
+  <a href="#techniques"><span class="step-num">7</span> Techniques</a>
+  <a href="#exemples"><span class="step-num">8</span> Exemples live</a>
+  <a href="#performances"><span class="step-num">9</span> Perf. <span class="tag-n tag-avance">avancé</span></a>
+  <a href="#accessibilite"><span class="step-num">10</span> A11y</a>
+  <a href="#exercice"><span class="step-num">11</span> Exercice</a>
+  <a href="#projet"><span class="step-num">12</span> Projet</a>
+  <a href="#glossaire"><span class="step-num">★</span> Glossaire</a>
+</nav>
+
+<main>
+
+<!-- ████████████████ NIVEAU DÉBUTANT ████████████████ -->
+<div class="level-divider">
+  <div class="level-pill debutant">🟢 Niveau Débutant</div>
+</div>
+
+<!-- 1. CONCEPT -->
+<section id="concept">
+  <p class="section-label">Chapitre 01</p>
+  <h2>C'est quoi une animation CSS ?</h2>
+
+  <div class="theory-card">
+    <p>Une animation CSS permet de faire évoluer le style d'un élément HTML <strong style="color:var(--text)">dans le temps</strong>, sans JavaScript. Au lieu d'afficher un résultat immédiatement, le navigateur va <em>interpoler</em> les valeurs entre un état de départ et un état d'arrivée, image par image.</p>
+  </div>
+
+  <div class="analogy-box">
+    <div class="analogy-icon">🎬</div>
+    <div>
+      <p><strong>Analogie :</strong> Pensez à un dessin animé. Chaque image est légèrement différente de la précédente — le navigateur fait pareil avec vos styles CSS. On appelle ça des <strong>frames</strong>. Un écran affiche en général 60 frames par seconde.</p>
+    </div>
+  </div>
+
+  <h3>Deux outils principaux</h3>
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>Outil</th>
+        <th>Quand l'utiliser ?</th>
+        <th>Complexité</th>
+        <th>Déclenchement</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>transition</code></td>
+        <td>Changement simple entre 2 états (ex: hover)</td>
+        <td><span class="ok">Simple</span></td>
+        <td>Déclenché par un changement CSS</td>
+      </tr>
+      <tr>
+        <td><code>@keyframes</code> + <code>animation</code></td>
+        <td>Séquences complexes, plusieurs étapes, automatique</td>
+        <td><span class="ko">Plus complexe</span></td>
+        <td>Automatique au chargement</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>Dans ce cours, nous allons commencer par <code>transition</code> (plus simple) avant d'aborder <code>@keyframes</code>.</p>
+</section>
+
+<!-- 2. TRANSITIONS -->
+<section id="transitions">
+  <p class="section-label">Chapitre 02</p>
+  <h2>Les transitions CSS</h2>
+
+  <div class="theory-card green">
+    <p>La <strong style="color:var(--text)">transition</strong> est la façon la plus simple d'animer en CSS. Elle s'applique automatiquement lorsqu'une propriété CSS <strong style="color:var(--green)">change de valeur</strong> — par exemple quand on survole un bouton. Elle n'a que deux états : <em>avant</em> et <em>après</em>.</p>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><div class="dots"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div></div><span>style.css — syntaxe de base</span></div>
+    <pre><span class="comment">/* Syntaxe : propriété  durée  timing  délai */</span>
+<span class="sel">.bouton</span> {
+  <span class="prop">background</span>: <span class="val">#7C6EE8</span>;
+  <span class="prop">transition</span>: <span class="val">background 0.3s ease</span>;  <span class="comment">/* ← la clé */</span>
+}
+
+<span class="sel">.bouton:hover</span> {
+  <span class="prop">background</span>: <span class="val">#4ECDA4</span>;  <span class="comment">/* ← déclenche la transition */</span>
+}
+
+<span class="comment">/* Plusieurs propriétés en même temps */</span>
+<span class="sel">.carte</span> {
+  <span class="prop">transition</span>:
+    <span class="val">transform  0.3s cubic-bezier(0.34, 1.56, 0.64, 1)</span>,
+    <span class="val">box-shadow 0.3s ease</span>;
+}</pre>
+  </div>
+
+  <h3>Survole chaque carte pour voir la transition en action</h3>
+  <div class="transition-demo-grid">
+    <div class="t-box">
+      <h4>Couleur</h4>
+      <div class="t-square t-sq-color"></div>
+    </div>
+    <div class="t-box">
+      <h4>Scale élastique</h4>
+      <div class="t-square t-sq-scale"></div>
+    </div>
+    <div class="t-box">
+      <h4>Border-radius</h4>
+      <div class="t-square t-sq-radius"></div>
+    </div>
+    <div class="t-box">
+      <h4>Box-shadow</h4>
+      <div class="t-square t-sq-shadow"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. KEYFRAMES BASE -->
+<section id="keyframes-base">
+  <p class="section-label">Chapitre 03</p>
+  <h2>Votre première animation @keyframes</h2>
+
+  <div class="theory-card">
+    <p>Quand une transition ne suffit plus (animation automatique, plusieurs étapes, répétition en boucle), on utilise <code>@keyframes</code>. Cette règle décrit <strong style="color:var(--text)">quoi</strong> doit changer, et la propriété <code>animation</code> sur un sélecteur décrit <strong style="color:var(--text)">comment</strong>.</p>
+  </div>
+
+  <div class="analogy-box">
+    <div class="analogy-icon">🗺️</div>
+    <div>
+      <p><strong>@keyframes</strong> = la carte du trajet (les étapes). <strong>animation</strong> = les instructions de conduite (vitesse, répétitions, sens).</p>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><div class="dots"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div></div><span>style.css — première animation</span></div>
+    <pre><span class="comment">/* ÉTAPE 1 : définir les keyframes */</span>
+<span class="kw">@keyframes</span> <span class="str">apparition</span> {
+  <span class="sel">from</span> { <span class="prop">opacity</span>: <span class="val">0</span>; <span class="prop">transform</span>: <span class="val">translateY(-20px)</span>; }
+  <span class="sel">to</span>   { <span class="prop">opacity</span>: <span class="val">1</span>; <span class="prop">transform</span>: <span class="val">translateY(0)</span>; }
+}
+
+<span class="comment">/* ÉTAPE 2 : appliquer l'animation */</span>
+<span class="sel">.titre</span> {
+  <span class="prop">animation-name</span>:     <span class="val">apparition</span>;  <span class="comment">/* nom du @keyframes */</span>
+  <span class="prop">animation-duration</span>: <span class="val">0.8s</span>;        <span class="comment">/* durée */</span>
+}
+
+<span class="comment">/* Raccourci (shorthand) — même résultat */</span>
+<span class="sel">.titre</span> {
+  <span class="prop">animation</span>: <span class="val">apparition 0.8s ease-out</span>;
+}</pre>
+  </div>
+
+  <div class="theory-card amber">
+    <p><strong style="color:var(--amber)">À retenir :</strong> <code>from</code> et <code>to</code> sont des alias de <code>0%</code> et <code>100%</code>. Pour une animation simple avec seulement un début et une fin, les deux syntaxes sont équivalentes.</p>
+  </div>
+</section>
+
+<!-- 4. PROPRIÉTÉS -->
+<section id="proprietes">
+  <p class="section-label">Chapitre 04</p>
+  <h2>Les propriétés d'animation</h2>
+
+  <div class="theory-card">
+    <p>La propriété <code>animation</code> est en réalité un raccourci pour 8 propriétés distinctes. Comprendre chacune vous donne un contrôle précis sur le comportement de vos animations.</p>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><div class="dots"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div></div><span>Les 8 propriétés détaillées</span></div>
+    <pre><span class="sel">.element</span> {
+  <span class="prop">animation-name</span>:             <span class="val">monAnimation</span>;  <span class="comment">/* Nom du @keyframes */</span>
+  <span class="prop">animation-duration</span>:         <span class="val">2s</span>;            <span class="comment">/* Durée d'un cycle (0.3s, 2s, 500ms…) */</span>
+  <span class="prop">animation-timing-function</span>:  <span class="val">ease-in-out</span>;   <span class="comment">/* Courbe de vitesse */</span>
+  <span class="prop">animation-delay</span>:            <span class="val">0.5s</span>;          <span class="comment">/* Attente avant démarrage */</span>
+  <span class="prop">animation-iteration-count</span>:  <span class="val">infinite</span>;      <span class="comment">/* Nombre de répétitions */</span>
+  <span class="prop">animation-direction</span>:        <span class="val">alternate</span>;     <span class="comment">/* normal | reverse | alternate */</span>
+  <span class="prop">animation-fill-mode</span>:        <span class="val">forwards</span>;      <span class="comment">/* État avant/après l'animation */</span>
+  <span class="prop">animation-play-state</span>:       <span class="val">running</span>;       <span class="comment">/* running | paused */</span>
+}
+
+<span class="comment">/* Shorthand : nom  durée  timing  délai  iterations  direction  fill-mode */</span>
+<span class="sel">.element</span> {
+  <span class="prop">animation</span>: <span class="val">monAnimation  2s  ease-in-out  0.5s  infinite  alternate  forwards</span>;
+}</pre>
+  </div>
+</section>
+
+<!-- 5. TIMING -->
+<section id="timing">
+  <p class="section-label">Chapitre 05</p>
+  <h2>Les fonctions de timing</h2>
+
+  <div class="theory-card">
+    <p>La fonction de timing définit la <strong style="color:var(--text)">courbe de vitesse</strong> de l'animation. Est-ce qu'elle démarre lentement puis accélère ? Arrive-t-elle doucement ? Reste-t-elle constante ? Observez ci-dessous les 4 points qui se déplacent en même temps.</p>
+  </div>
+
+  <div style="margin: 24px 0;">
+    <div class="timing-row">
+      <span class="timing-label">linear</span>
+      <div class="timing-bar"><div class="timing-dot dot-linear"></div></div>
+    </div>
+    <div class="timing-row">
+      <span class="timing-label">ease-in</span>
+      <div class="timing-bar"><div class="timing-dot dot-ease-in"></div></div>
+    </div>
+    <div class="timing-row">
+      <span class="timing-label">ease-out</span>
+      <div class="timing-bar"><div class="timing-dot dot-ease-out"></div></div>
+    </div>
+    <div class="timing-row">
+      <span class="timing-label">ease-in-out</span>
+      <div class="timing-bar"><div class="timing-dot dot-ease-inout"></div></div>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><div class="dots"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div></div><span>Valeurs disponibles</span></div>
+    <pre><span class="prop">animation-timing-function</span>: <span class="val">linear</span>;                       <span class="comment">/* Vitesse constante */</span>
+<span class="prop">animation-timing-function</span>: <span class="val">ease</span>;                         <span class="comment">/* Défaut du navigateur */</span>
+<span class="prop">animation-timing-function</span>: <span class="val">ease-in</span>;                      <span class="comment">/* Lent au démarrage */</span>
+<span class="prop">animation-timing-function</span>: <span class="val">ease-out</span>;                     <span class="comment">/* Lent à l'arrivée */</span>
+<span class="prop">animation-timing-function</span>: <span class="val">ease-in-out</span>;                  <span class="comment">/* Lent des deux côtés */</span>
+<span class="prop">animation-timing-function</span>: <span class="val">cubic-bezier(0.34,1.56,0.64,1)</span>; <span class="comment">/* Effet rebond */</span>
+<span class="prop">animation-timing-function</span>: <span class="val">steps(4)</span>;                     <span class="comment">/* Pas discrets (sprites) */</span></pre>
+  </div>
+
+  <div class="theory-card amber">
+    <p><strong style="color:var(--amber)">Conseil :</strong> Pour les interfaces web modernes, <code>ease-out</code> est souvent le meilleur choix pour les éléments qui apparaissent — ils arrivent avec élan et s'arrêtent naturellement. Le site <strong style="color:var(--text)">cubic-bezier.com</strong> permet de créer vos propres courbes visuellement.</p>
+  </div>
+</section>
+
+<!-- ████████████████ NIVEAU INTERMÉDIAIRE ████████████████ -->
+<div class="level-divider">
+  <div class="level-pill intermediaire">🟡 Niveau Intermédiaire</div>
+</div>
+
+<!-- 6. KEYFRAMES AVANCÉS -->
+<section id="keyframes-avance">
+  <p class="section-label">Chapitre 06</p>
+  <h2>Keyframes multi-étapes</h2>
+
+  <div class="theory-card">
+    <p>Au lieu de seulement <code>from</code> / <code>to</code>, on peut définir autant d'étapes intermédiaires que nécessaire avec des pourcentages. C'est ce qui permet de créer des animations complexes et expressives.</p>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><div class="dots"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div></div><span>@keyframes avec étapes intermédiaires</span></div>
+    <pre><span class="comment">/* Effet de rebond — 5 étapes */</span>
+<span class="kw">@keyframes</span> <span class="str">rebond</span> {
+  <span class="sel">0%</span>   { <span class="prop">transform</span>: <span class="val">translateY(0)</span>; }
+  <span class="sel">20%</span>  { <span class="prop">transform</span>: <span class="val">translateY(-40px)</span>; }
+  <span class="sel">40%</span>  { <span class="prop">transform</span>: <span class="val">translateY(0)</span>; }
+  <span class="sel">60%</span>  { <span class="prop">transform</span>: <span class="val">translateY(-20px)</span>; }
+  <span class="sel">80%</span>  { <span class="prop">transform</span>: <span class="val">translateY(0)</span>; }
+  <span class="sel">100%</span> { <span class="prop">transform</span>: <span class="val">translateY(0)</span>; }
+}
+
+<span class="comment">/* Texte qui tape lettre par lettre (typewriter) */</span>
+<span class="kw">@keyframes</span> <span class="str">typewriter</span> {
+  <span class="sel">from</span> { <span class="prop">width</span>: <span class="val">0</span>; }
+  <span class="sel">to</span>   { <span class="prop">width</span>: <span class="val">100%</span>; }
+}
+<span class="sel">.typewriter</span> {
+  <span class="prop">overflow</span>: <span class="val">hidden</span>;
+  <span class="prop">white-space</span>: <span class="val">nowrap</span>;
+  <span class="prop">animation</span>: <span class="val">typewriter 3s steps(30) forwards</span>;
+}
+
+<span class="comment">/* Plusieurs propriétés changent à des moments différents */</span>
+<span class="kw">@keyframes</span> <span class="str">complexe</span> {
+  <span class="sel">0%</span>   { <span class="prop">transform</span>: <span class="val">scale(0)</span>; <span class="prop">opacity</span>: <span class="val">0</span>; }
+  <span class="sel">50%</span>  { <span class="prop">transform</span>: <span class="val">scale(1.2)</span>; <span class="prop">opacity</span>: <span class="val">1</span>; }
+  <span class="sel">75%</span>  { <span class="prop">transform</span>: <span class="val">scale(0.9)</span>; }
+  <span class="sel">100%</span> { <span class="prop">transform</span>: <span class="val">scale(1)</span>; }
+}
+
+<span class="comment">/* Regrouper plusieurs % qui ont les mêmes styles */</span>
+<span class="kw">@keyframes</span> <span class="str">clignotant</span> {
+  <span class="sel">0%, 100%</span> { <span class="prop">opacity</span>: <span class="val">1</span>; }
+  <span class="sel">50%</span>      { <span class="prop">opacity</span>: <span class="val">0</span>; }
+}</pre>
+  </div>
+</section>
+
+<!-- 7. TECHNIQUES -->
+<section id="techniques">
+  <p class="section-label">Chapitre 07</p>
+  <h2>Techniques intermédiaires</h2>
+
+  <h3>animation-fill-mode — l'état avant et après</h3>
+  <p>Cette propriété définit ce qu'il se passe <em>avant</em> et <em>après</em> la durée de l'animation. Rechargez la page pour rejouer les 4 billes (délai de 1.5s) :</p>
+
+  <div style="margin: 20px 0;">
+    <div class="fill-row"><span class="fill-label">none</span><div class="fill-track"><div class="fill-ball ball-none"></div></div></div>
+    <div class="fill-row"><span class="fill-label">forwards</span><div class="fill-track"><div class="fill-ball ball-forwards"></div></div></div>
+    <div class="fill-row"><span class="fill-label">backwards</span><div class="fill-track"><div class="fill-ball ball-backwards"></div></div></div>
+    <div class="fill-row"><span class="fill-label">both</span><div class="fill-track"><div class="fill-ball ball-both"></div></div></div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><div class="dots"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div></div><span>animation-fill-mode</span></div>
+    <pre><span class="prop">animation-fill-mode</span>: <span class="val">none</span>;       <span class="comment">/* Revient à l'état initial après (défaut) */</span>
+<span class="prop">animation-fill-mode</span>: <span class="val">forwards</span>;   <span class="comment">/* Reste figé sur le dernier keyframe (100%) */</span>
+<span class="prop">animation-fill-mode</span>: <span class="val">backwards</span>;  <span class="comment">/* Applique le 0% pendant le délai */</span>
+<span class="prop">animation-fill-mode</span>: <span class="val">both</span>;       <span class="comment">/* Combine forwards + backwards — le plus utile */</span></pre>
+  </div>
+
+  <h3>Animations multiples sur un même élément</h3>
+  <p>On peut empiler plusieurs <code>@keyframes</code> séparés par des virgules. Chacun peut avoir sa propre durée et son propre timing.</p>
+
+  <div class="demo-grid" style="grid-template-columns: 1fr 2fr;">
+    <div class="demo-card">
+      <h4>3 animations en même temps</h4>
+      <div class="demo-stage"><div class="multi-box"></div></div>
+    </div>
+    <div class="code-block" style="margin:0;align-self:stretch;">
+      <div class="code-header"><div class="dots"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div></div><span>Animations multiples</span></div>
+      <pre style="min-height:130px"><span class="sel">.element</span> {
+  <span class="prop">animation</span>:
+    <span class="val">deplacement  2s  ease-in-out infinite</span>,
+    <span class="val">rotation     3s  linear    infinite</span>,
+    <span class="val">couleur      4s  ease      infinite</span>;
+}</pre>
+    </div>
+  </div>
+
+  <h3>Déclencher une animation au survol (:hover)</h3>
+  <div class="code-block">
+    <div class="code-header"><div class="dots"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div></div><span>Animation déclenchée au hover</span></div>
+    <pre><span class="sel">.bouton</span> {
+  <span class="prop">animation</span>: <span class="val">none</span>;  <span class="comment">/* Aucune animation par défaut */</span>
+}
+<span class="sel">.bouton:hover</span> {
+  <span class="prop">animation</span>: <span class="val">shake 0.4s ease</span>;  <span class="comment">/* Jouée seulement au survol */</span>
+}
+
+<span class="kw">@keyframes</span> <span class="str">shake</span> {
+  <span class="sel">0%, 100%</span> { <span class="prop">transform</span>: <span class="val">translateX(0)</span>; }
+  <span class="sel">25%</span>      { <span class="prop">transform</span>: <span class="val">translateX(-6px)</span>; }
+  <span class="sel">75%</span>      { <span class="prop">transform</span>: <span class="val">translateX(6px)</span>; }
+}</pre>
+  </div>
+
+  <h3>Propriétés animables courantes</h3>
+  <div class="code-block">
+    <div class="code-header"><div class="dots"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div></div><span>Ce qu'on peut animer</span></div>
+    <pre><span class="kw">@keyframes</span> <span class="str">demo</span> {
+  <span class="sel">from</span> {
+    <span class="prop">transform</span>:        <span class="val">translateX(0) rotate(0deg) scale(1)</span>;
+    <span class="prop">opacity</span>:          <span class="val">0</span>;
+    <span class="prop">background-color</span>: <span class="val">#7C6EE8</span>;
+    <span class="prop">border-radius</span>:    <span class="val">0px</span>;
+    <span class="prop">box-shadow</span>:       <span class="val">none</span>;
+    <span class="prop">color</span>:            <span class="val">#ffffff</span>;
+    <span class="prop">letter-spacing</span>:   <span class="val">0px</span>;
+    <span class="prop">filter</span>:           <span class="val">blur(0px)</span>;
+  }
+}</pre>
+  </div>
+</section>
+
+<!-- 8. EXEMPLES LIVE -->
+<section id="exemples">
+  <p class="section-label">Chapitre 08</p>
+  <h2>Animations en direct</h2>
+  <p>Six animations live. Inspectez le code source pour voir les <code>@keyframes</code> de chacune.</p>
+
+  <div class="demo-grid">
+    <div class="demo-card">
+      <h4>translateX</h4>
+      <div class="demo-stage"><div class="box-base anim-translate"></div></div>
+      <div class="code-block" style="margin:0"><pre style="font-size:11px;padding:10px 14px"><span class="prop">transform</span>: <span class="val">translateX()</span></pre></div>
+    </div>
+    <div class="demo-card">
+      <h4>rotate</h4>
+      <div class="demo-stage"><div class="box-base anim-rotate"></div></div>
+      <div class="code-block" style="margin:0"><pre style="font-size:11px;padding:10px 14px"><span class="prop">transform</span>: <span class="val">rotate(360deg)</span></pre></div>
+    </div>
+    <div class="demo-card">
+      <h4>scale</h4>
+      <div class="demo-stage"><div class="box-base anim-scale"></div></div>
+      <div class="code-block" style="margin:0"><pre style="font-size:11px;padding:10px 14px"><span class="prop">transform</span>: <span class="val">scale(1.4)</span></pre></div>
+    </div>
+    <div class="demo-card">
+      <h4>opacity</h4>
+      <div class="demo-stage"><div class="box-base anim-fade"></div></div>
+      <div class="code-block" style="margin:0"><pre style="font-size:11px;padding:10px 14px"><span class="prop">opacity</span>: <span class="val">0 → 1</span></pre></div>
+    </div>
+    <div class="demo-card">
+      <h4>background-color</h4>
+      <div class="demo-stage"><div class="box-base anim-color"></div></div>
+      <div class="code-block" style="margin:0"><pre style="font-size:11px;padding:10px 14px"><span class="prop">background</span>: <span class="val">couleur</span></pre></div>
+    </div>
+    <div class="demo-card">
+      <h4>combinée</h4>
+      <div class="demo-stage"><div class="box-base anim-combo"></div></div>
+      <div class="code-block" style="margin:0"><pre style="font-size:11px;padding:10px 14px"><span class="val">translate</span> + <span class="val">rotate</span> + <span class="val">scale</span></pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- ████████████████ NIVEAU AVANCÉ ████████████████ -->
+<div class="level-divider">
+  <div class="level-pill avance">🔴 Niveau Avancé</div>
+</div>
+
+<!-- 9. PERFORMANCES -->
+<section id="performances">
+  <p class="section-label">Chapitre 09</p>
+  <h2>Performances &amp; GPU</h2>
+
+  <div class="theory-card">
+    <p>Toutes les propriétés CSS ne sont pas égales. Certaines déclenchent un <strong style="color:var(--text)">recalcul de mise en page complet</strong> à chaque frame, ce qui peut provoquer des saccades. Les propriétés <code>transform</code> et <code>opacity</code> sont traitées directement par le <strong style="color:var(--green)">GPU</strong> — elles sont toujours préférées.</p>
+  </div>
+
+  <div class="analogy-box">
+    <div class="analogy-icon">🏎️</div>
+    <div>
+      <p><strong>Analogie :</strong> Animer <code>left</code> ou <code>width</code>, c'est comme reconstruire toute une maison pour déplacer un meuble. Animer <code>transform</code>, c'est juste déplacer le meuble directement — beaucoup plus rapide.</p>
+    </div>
+  </div>
+
+  <div class="perf-grid">
+    <div class="perf-col good">
+      <h4>✓ Propriétés GPU — fluide</h4>
+      <div class="perf-item">🟢 <code>transform: translate()</code></div>
+      <div class="perf-item">🟢 <code>transform: rotate()</code></div>
+      <div class="perf-item">🟢 <code>transform: scale()</code></div>
+      <div class="perf-item">🟢 <code>opacity</code></div>
+      <div class="perf-item">🟢 <code>filter</code> (avec modération)</div>
+    </div>
+    <div class="perf-col bad">
+      <h4>✗ Propriétés CPU — éviter</h4>
+      <div class="perf-item">🔴 <code>width / height</code></div>
+      <div class="perf-item">🔴 <code>margin / padding</code></div>
+      <div class="perf-item">🔴 <code>top / left / right / bottom</code></div>
+      <div class="perf-item">🔴 <code>font-size</code></div>
+      <div class="perf-item">🔴 <code>border-width</code></div>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><div class="dots"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div></div><span>Mauvais vs bon</span></div>
+    <pre><span class="comment">/* ❌ Mauvais — recalcul de layout à chaque frame */</span>
+<span class="kw">@keyframes</span> <span class="str">lent</span> {
+  <span class="sel">from</span> { <span class="prop">left</span>: <span class="val">0px</span>; <span class="prop">width</span>: <span class="val">100px</span>; }
+  <span class="sel">to</span>   { <span class="prop">left</span>: <span class="val">200px</span>; <span class="prop">width</span>: <span class="val">200px</span>; }
+}
+
+<span class="comment">/* ✅ Bon — traité par le GPU, 60fps garanti */</span>
+<span class="kw">@keyframes</span> <span class="str">rapide</span> {
+  <span class="sel">from</span> { <span class="prop">transform</span>: <span class="val">translateX(0) scale(1)</span>; }
+  <span class="sel">to</span>   { <span class="prop">transform</span>: <span class="val">translateX(200px) scale(2)</span>; }
+}
+
+<span class="comment">/* Astuce avancée : préparer le GPU à l'avance */</span>
+<span class="sel">.element-anime</span> {
+  <span class="prop">will-change</span>: <span class="val">transform, opacity</span>;
+  <span class="comment">/* ⚠️ À utiliser avec modération, coûteux en mémoire */</span>
+}</pre>
+  </div>
+</section>
+
+<!-- 10. ACCESSIBILITÉ -->
+<section id="accessibilite">
+  <p class="section-label">Chapitre 10</p>
+  <h2>Accessibilité &amp; animations</h2>
+
+  <div class="a11y-card">
+    <h4>⚠️ Certains utilisateurs sont sensibles aux animations</h4>
+    <p>Des animations rapides ou en boucle peuvent provoquer des malaises (vertiges, crises épileptiques) chez certaines personnes. La media query <code>prefers-reduced-motion</code> permet de détecter si l'utilisateur a désactivé les animations dans les paramètres de son système d'exploitation.</p>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><div class="dots"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div></div><span>prefers-reduced-motion</span></div>
+    <pre><span class="comment">/* Animations normales par défaut */</span>
+<span class="sel">.spinner</span> {
+  <span class="prop">animation</span>: <span class="val">spin 1s linear infinite</span>;
+}
+
+<span class="comment">/* Si l'utilisateur a réduit les animations dans son OS */</span>
+<span class="kw">@media</span> (<span class="prop">prefers-reduced-motion</span>: <span class="val">reduce</span>) {
+
+  <span class="comment">/* Option 1 : désactiver complètement */</span>
+  <span class="sel">.spinner</span> {
+    <span class="prop">animation</span>: <span class="val">none</span>;
+  }
+
+  <span class="comment">/* Option 2 : tout ralentir d'un coup (solution universelle) */</span>
+  <span class="sel">*, *::before, *::after</span> {
+    <span class="prop">animation-duration</span>:   <span class="val">0.01ms !important</span>;
+    <span class="prop">transition-duration</span>:  <span class="val">0.01ms !important</span>;
+  }
+}</pre>
+  </div>
+
+  <div class="theory-card green">
+    <p><strong style="color:var(--green)">Bonne pratique pro :</strong> Intégrez systématiquement <code>prefers-reduced-motion</code> dans vos projets. En France, l'accessibilité numérique est encadrée par le <strong style="color:var(--text)">RGAA</strong>. C'est un signe de qualité et de professionnalisme très apprécié des employeurs.</p>
+  </div>
+</section>
+
+<!-- 11. EXERCICE GUIDÉ -->
+<section id="exercice">
+  <p class="section-label">Chapitre 11</p>
+  <h2>Exercice guidé — Bouton animé</h2>
+
+  <div class="theory-card">
+    <p>Avant le projet final, voici un exercice pas à pas pour consolider tout ce que vous avez vu. Suivez chaque étape dans l'ordre et <strong style="color:var(--text)">testez dans le navigateur à chaque étape</strong>.</p>
+  </div>
+
+  <div class="exo-steps">
+    <div class="exo-step">
+      <div class="exo-num">1</div>
+      <div class="exo-content">
+        <h4>Créer la structure HTML</h4>
+        <p>Un fichier <code>index.html</code> minimaliste avec un seul bouton.</p>
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div></div><span>index.html</span></div>
+          <pre><span class="sel">&lt;div</span> <span class="prop">class</span>=<span class="str">"container"</span><span class="sel">&gt;</span>
+  <span class="sel">&lt;button</span> <span class="prop">class</span>=<span class="str">"btn"</span><span class="sel">&gt;</span>Cliquez-moi<span class="sel">&lt;/button&gt;</span>
+<span class="sel">&lt;/div&gt;</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="exo-step">
+      <div class="exo-num">2</div>
+      <div class="exo-content">
+        <h4>Styliser le bouton (sans animation)</h4>
+        <p>Styles de base dans <code>style.css</code>. Vérifiez que le bouton s'affiche correctement avant de passer à la suite.</p>
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div></div><span>style.css — étape 2</span></div>
+          <pre><span class="sel">.container</span> {
+  <span class="prop">display</span>: <span class="val">flex</span>;
+  <span class="prop">justify-content</span>: <span class="val">center</span>;
+  <span class="prop">align-items</span>: <span class="val">center</span>;
+  <span class="prop">min-height</span>: <span class="val">100vh</span>;
+  <span class="prop">background</span>: <span class="val">#0F0F14</span>;
+}
+<span class="sel">.btn</span> {
+  <span class="prop">padding</span>: <span class="val">14px 36px</span>;
+  <span class="prop">background</span>: <span class="val">#7C6EE8</span>;
+  <span class="prop">color</span>: <span class="val">white</span>;
+  <span class="prop">border</span>: <span class="val">none</span>;
+  <span class="prop">border-radius</span>: <span class="val">8px</span>;
+  <span class="prop">font-size</span>: <span class="val">16px</span>;
+  <span class="prop">cursor</span>: <span class="val">pointer</span>;
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="exo-step">
+      <div class="exo-num">3</div>
+      <div class="exo-content">
+        <h4>Ajouter une animation d'entrée</h4>
+        <p>Le bouton doit apparaître en fondu au chargement. Utilisez <code>both</code> pour qu'il reste invisible pendant le délai.</p>
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div></div><span>style.css — étape 3</span></div>
+          <pre><span class="kw">@keyframes</span> <span class="str">entree</span> {
+  <span class="sel">from</span> { <span class="prop">opacity</span>: <span class="val">0</span>; <span class="prop">transform</span>: <span class="val">translateY(20px)</span>; }
+  <span class="sel">to</span>   { <span class="prop">opacity</span>: <span class="val">1</span>; <span class="prop">transform</span>: <span class="val">translateY(0)</span>; }
+}
+<span class="sel">.btn</span> {
+  <span class="comment">/* ... styles précédents ... */</span>
+  <span class="prop">animation</span>: <span class="val">entree 0.6s ease-out 0.3s both</span>;
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="exo-step">
+      <div class="exo-num">4</div>
+      <div class="exo-content">
+        <h4>Ajouter l'effet hover avec transition</h4>
+        <p>Au survol : le bouton se soulève et change de couleur avec une <code>transition</code> fluide.</p>
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div></div><span>style.css — étape 4</span></div>
+          <pre><span class="sel">.btn</span> {
+  <span class="comment">/* ... */</span>
+  <span class="prop">transition</span>: <span class="val">transform 0.2s ease, background 0.3s ease</span>;
+}
+<span class="sel">.btn:hover</span> {
+  <span class="prop">background</span>: <span class="val">#4ECDA4</span>;
+  <span class="prop">transform</span>: <span class="val">translateY(-4px)</span>;
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="exo-step">
+      <div class="exo-num">5</div>
+      <div class="exo-content">
+        <h4>Finir avec prefers-reduced-motion</h4>
+        <p>Dernière étape obligatoire dans tout projet professionnel.</p>
+        <div class="code-block">
+          <div class="code-header"><div class="dots"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div></div><span>style.css — étape 5 finale</span></div>
+          <pre><span class="kw">@media</span> (<span class="prop">prefers-reduced-motion</span>: <span class="val">reduce</span>) {
+  <span class="sel">.btn</span> {
+    <span class="prop">animation</span>: <span class="val">none</span>;
+    <span class="prop">opacity</span>: <span class="val">1</span>;
+    <span class="prop">transition</span>: <span class="val">none</span>;
+  }
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12. PROJET -->
+<section id="projet">
+  <p class="section-label">Chapitre 12 — Projet final</p>
+  <h2>Votre projet</h2>
+
+  <div class="projet-wrapper">
+    <div class="projet-header">
+      <div>
+        <h3>🎯 Créer un écran de chargement animé</h3>
+        <p>Travail individuel · Rendu via lien GitHub Pages</p>
+      </div>
+      <span class="niveau-badge">Débutant → Intermédiaire</span>
+    </div>
+    <div class="projet-body">
+
+      <h3 style="margin-top:0">Consigne</h3>
+      <p>Créez de A à Z une page HTML/CSS présentant un <strong style="color:var(--text)">écran de chargement animé</strong>. La page doit être uniquement en HTML et CSS — <em>aucun JavaScript n'est autorisé</em>.</p>
+
+      <h3>Checklist des éléments obligatoires</h3>
+      <ul class="checklist">
+        <li><div class="check-box" onclick="toggle(this)">✓</div><span>Un <strong style="color:var(--text)">cercle rotatif</strong> ou spinner avec <code>@keyframes</code> + <code>animation</code></span></li>
+        <li><div class="check-box" onclick="toggle(this)"></div><span>Au moins <strong style="color:var(--text)">3 points clignotants</strong> avec des <code>animation-delay</code> différents</span></li>
+        <li><div class="check-box" onclick="toggle(this)"></div><span>Une <strong style="color:var(--text)">barre de progression</strong> qui se remplit en 3 secondes</span></li>
+        <li><div class="check-box" onclick="toggle(this)"></div><span>Un <strong style="color:var(--text)">texte</strong> qui apparaît en fondu (<code>opacity: 0 → 1</code>)</span></li>
+        <li><div class="check-box" onclick="toggle(this)"></div><span>Utiliser <code>animation-direction: alternate</code> sur au moins un élément</span></li>
+        <li><div class="check-box" onclick="toggle(this)"></div><span>La media query <code>prefers-reduced-motion</code> est présente</span></li>
+        <li><div class="check-box" onclick="toggle(this)"></div><span>Page <strong style="color:var(--text)">responsive</strong> — fonctionne sur mobile et desktop</span></li>
+        <li><div class="check-box" onclick="toggle(this)"></div><span>Minimum <strong style="color:var(--text)">3 @keyframes différents</strong> avec des commentaires CSS</span></li>
+      </ul>
+
+      <h3>Contraintes techniques</h3>
+      <div class="constraints">
+        <div class="constraint-item"><div class="ci-label">Fichiers</div><div class="ci-value">index.html + style.css</div></div>
+        <div class="constraint-item"><div class="ci-label">JavaScript</div><div class="ci-value">❌ Interdit</div></div>
+        <div class="constraint-item"><div class="ci-label">Bibliothèques CSS</div><div class="ci-value">❌ Interdit</div></div>
+        <div class="constraint-item"><div class="ci-label">Déploiement</div><div class="ci-value">GitHub Pages</div></div>
+        <div class="constraint-item"><div class="ci-label">@keyframes min.</div><div class="ci-value">3 différents</div></div>
+        <div class="constraint-item"><div class="ci-label">Commentaires CSS</div><div class="ci-value">Obligatoires</div></div>
+      </div>
+
+      <h3>Aperçu de ce que vous pourriez produire</h3>
+      <div class="rendu-preview">
+        <div class="preview-loader">
+          <div class="pl-ring"></div>
+          <div class="pl-dots"><div class="pl-dot"></div><div class="pl-dot"></div><div class="pl-dot"></div></div>
+          <div style="display:flex;flex-direction:column;gap:9px;align-items:flex-start">
+            <div class="pl-bar" style="width:76px"></div>
+            <div class="pl-bar" style="width:56px"></div>
+          </div>
+        </div>
+        <p>Soyez créatifs — la mise en page est libre !</p>
+      </div>
+
+      <h3>Template de départ</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="dots"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div></div><span>index.html — point de départ</span></div>
+        <pre><span class="kw">&lt;!DOCTYPE html&gt;</span>
+<span class="sel">&lt;html</span> <span class="prop">lang</span>=<span class="str">"fr"</span><span class="sel">&gt;</span>
+<span class="sel">&lt;head&gt;</span>
+  <span class="sel">&lt;meta</span> <span class="prop">charset</span>=<span class="str">"UTF-8"</span><span class="sel">/&gt;</span>
+  <span class="sel">&lt;meta</span> <span class="prop">name</span>=<span class="str">"viewport"</span> <span class="prop">content</span>=<span class="str">"width=device-width, initial-scale=1"</span><span class="sel">/&gt;</span>
+  <span class="sel">&lt;title&gt;</span>Mon Loading Screen<span class="sel">&lt;/title&gt;</span>
+  <span class="sel">&lt;link</span> <span class="prop">rel</span>=<span class="str">"stylesheet"</span> <span class="prop">href</span>=<span class="str">"style.css"</span><span class="sel">/&gt;</span>
+<span class="sel">&lt;/head&gt;</span>
+<span class="sel">&lt;body&gt;</span>
+  <span class="sel">&lt;div</span> <span class="prop">class</span>=<span class="str">"loading-screen"</span><span class="sel">&gt;</span>
+    <span class="comment">&lt;!-- Vos éléments animés ici --&gt;</span>
+  <span class="sel">&lt;/div&gt;</span>
+<span class="sel">&lt;/body&gt;</span>
+<span class="sel">&lt;/html&gt;</span></pre>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- GLOSSAIRE -->
+<section id="glossaire">
+  <p class="section-label">Référence rapide</p>
+  <h2>Glossaire</h2>
+  <div class="gloss-grid">
+    <div class="gloss-item"><div class="gloss-term">transition</div><div class="gloss-def">Interpolation automatique entre deux états CSS au changement d'une propriété.</div></div>
+    <div class="gloss-item"><div class="gloss-term">@keyframes</div><div class="gloss-def">Règle CSS décrivant les étapes d'une animation de 0% à 100%.</div></div>
+    <div class="gloss-item"><div class="gloss-term">animation-duration</div><div class="gloss-def">Durée d'un cycle complet (ex: 2s, 500ms).</div></div>
+    <div class="gloss-item"><div class="gloss-term">animation-delay</div><div class="gloss-def">Attente avant que l'animation démarre.</div></div>
+    <div class="gloss-item"><div class="gloss-term">animation-timing-function</div><div class="gloss-def">Courbe de vitesse : linear, ease, ease-in, ease-out, cubic-bezier…</div></div>
+    <div class="gloss-item"><div class="gloss-term">infinite</div><div class="gloss-def">Valeur d'iteration-count pour répéter l'animation indéfiniment.</div></div>
+    <div class="gloss-item"><div class="gloss-term">alternate</div><div class="gloss-def">Direction qui joue l'animation en avant puis en arrière alternativement.</div></div>
+    <div class="gloss-item"><div class="gloss-term">forwards</div><div class="gloss-def">fill-mode qui maintient l'état final (100%) après la fin de l'animation.</div></div>
+    <div class="gloss-item"><div class="gloss-term">backwards</div><div class="gloss-def">fill-mode qui applique le 1er keyframe (0%) pendant le délai de démarrage.</div></div>
+    <div class="gloss-item"><div class="gloss-term">both</div><div class="gloss-def">Combine forwards + backwards — le plus utilisé en pratique.</div></div>
+    <div class="gloss-item"><div class="gloss-term">transform</div><div class="gloss-def">Propriété regroupant translate, rotate, scale, skew — traitée par le GPU.</div></div>
+    <div class="gloss-item"><div class="gloss-term">cubic-bezier</div><div class="gloss-def">Courbe de timing personnalisée définie par 4 coordonnées.</div></div>
+    <div class="gloss-item"><div class="gloss-term">steps()</div><div class="gloss-def">Timing en pas discrets — utilisé pour les sprites CSS ou effet machine à écrire.</div></div>
+    <div class="gloss-item"><div class="gloss-term">will-change</div><div class="gloss-def">Indique au navigateur quelles propriétés vont être animées pour optimiser le rendu GPU.</div></div>
+    <div class="gloss-item"><div class="gloss-term">prefers-reduced-motion</div><div class="gloss-def">Media query détectant si l'OS a désactivé les animations (accessibilité).</div></div>
+    <div class="gloss-item"><div class="gloss-term">GPU vs CPU</div><div class="gloss-def">transform et opacity = GPU (rapide). width, top, margin = CPU (lent, à éviter).</div></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <span>CSS Animations — Support de cours par <strong>MR Kane</strong></span>
+  <span>HTML · CSS · Web Design · 2026</span>
+</footer>
+
+<script>
+  function toggle(el) {
+    el.classList.toggle('done');
+    el.textContent = el.classList.contains('done') ? '✓' : '';
+  }
+  const sections = document.querySelectorAll('section[id]');
+  const links = document.querySelectorAll('nav a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 120) current = s.id; });
+    links.forEach(l => { l.classList.toggle('active', l.getAttribute('href') === '#' + current); });
+  });
+</script>
+</body>
+</html>
